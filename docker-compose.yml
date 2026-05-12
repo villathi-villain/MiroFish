@@ -3,6 +3,7 @@ services:
     image: ghcr.io/666ghj/mirofish:latest
     # 加速镜像（如拉取缓慢可替换上方地址）
     # image: ghcr.nju.edu.cn/666ghj/mirofish:latest
+    platform: linux/amd64
     container_name: mirofish
     env_file:
       - .env
@@ -10,5 +11,7 @@ services:
       - "3000:3000"
       - "5001:5001"
     restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./backend/uploads:/app/backend/uploads
