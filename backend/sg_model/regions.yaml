@@ -1,0 +1,100 @@
+# Singapore region clusters and URA planning-area mapping.
+#
+# Source: URA Master Plan 2019 / Development Guide Plans.
+#   https://www.ura.gov.sg/Corporate/Planning/Master-Plan
+#   Accessed: 2026-05-12.
+#
+# URA divides Singapore into 55 planning areas grouped under 5 regions. The
+# planning-area assignments below follow URA's official region classification.
+#
+# Population shares are TODO(source): the resident-population breakdown by
+# planning area is published in SingStat's "Geographic Distribution of
+# Singapore Resident Population" tables. Values below are placeholders and
+# MUST be replaced with the latest published figures before going to
+# production; do not interpret them as ground truth.
+
+regions:
+  - id: central
+    name: Central
+    planning_areas:
+      - Bishan
+      - Bukit Merah
+      - Bukit Timah
+      - Downtown Core
+      - Geylang
+      - Kallang
+      - Marina East
+      - Marina South
+      - Marine Parade
+      - Museum
+      - Newton
+      - Novena
+      - Orchard
+      - Outram
+      - Queenstown
+      - River Valley
+      - Rochor
+      - Singapore River
+      - Southern Islands
+      - Straits View
+      - Tanglin
+      - Toa Payoh
+    population_share: null  # TODO(source): SingStat resident population by planning area
+    housing_mix_hint: condo_heavy_with_mature_hdb_estates  # qualitative; SingStat HDB share by region pending lookup
+
+  - id: east
+    name: East
+    planning_areas:
+      - Bedok
+      - Changi
+      - Changi Bay
+      - Pasir Ris
+      - Paya Lebar
+      - Tampines
+    population_share: null  # TODO(source)
+    housing_mix_hint: hdb_dominant_mature_estates
+
+  - id: north
+    name: North
+    planning_areas:
+      - Central Water Catchment
+      - Lim Chu Kang
+      - Mandai
+      - Sembawang
+      - Simpang
+      - Sungei Kadut
+      - Woodlands
+      - Yishun
+    population_share: null  # TODO(source)
+    housing_mix_hint: hdb_dominant_with_jb_crossborder_proximity
+
+  - id: north_east
+    name: North-East
+    planning_areas:
+      - Ang Mo Kio
+      - Hougang
+      - North-Eastern Islands
+      - Punggol
+      - Seletar
+      - Sengkang
+      - Serangoon
+    population_share: null  # TODO(source)
+    housing_mix_hint: young_hdb_estates_punggol_sengkang
+
+  - id: west
+    name: West
+    planning_areas:
+      - Boon Lay
+      - Bukit Batok
+      - Bukit Panjang
+      - Choa Chu Kang
+      - Clementi
+      - Jurong East
+      - Jurong West
+      - Pioneer
+      - Tengah
+      - Tuas
+      - Western Islands
+      - Western Water Catchment
+    population_share: null  # TODO(source)
+    housing_mix_hint: mixed_hdb_with_jurong_regional_centre

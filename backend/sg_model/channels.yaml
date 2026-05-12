@@ -1,0 +1,484 @@
+# Singapore consumer channel taxonomy.
+#
+# Each channel records: paid_or_organic, typical use, cohorts it reaches well,
+# trust prior (how a typical SG consumer weights signal from this channel),
+# CAC range (when paid), and behavioural notes specific to SG context.
+#
+# CAC ranges are TODO(source) — proprietary, vary by category. Trust priors
+# are TODO(calibrate) parameters not measured constants.
+#
+# Source notes:
+#   - WhatsApp dominance in SG messaging (~90% of internet users):
+#     Meltwater / We Are Social "Digital 2024 Singapore" report,
+#     https://datareportal.com/reports/digital-2024-singapore
+#     Accessed: 2026-05-12.
+#   - IMDA Annual Survey on Infocomm Usage by Households and Individuals
+#     for adoption rates by age band:
+#     https://www.imda.gov.sg/about-imda/research-and-statistics/sgdigital
+#     Accessed: 2026-05-12.
+#   - PDPC (Personal Data Protection Commission) cooling-off and consent rules
+#     constrain how WhatsApp / Telegram broadcast lists may operate.
+#     https://www.pdpc.gov.sg
+#     Accessed: 2026-05-12.
+
+channels:
+  # ===== MESSAGING =====
+  - id: WhatsApp
+    family: messaging
+    paid_or_organic: organic
+    notes: |
+      Primary SG messaging channel. Estate chats, condo MCSTs, school parent
+      chats, hawker/coffee-shop kakis. Highest-trust peer channel; also the
+      backbone of word-of-mouth deal forwarding. PDPA: broadcast-list use
+      requires consent; cooling-off applies. ctwa_clid (Click-to-WhatsApp)
+      attribution flows from Meta paid → WhatsApp Business API conversations.
+    trust_prior: 0.78  # TODO(calibrate)
+    reach_by_age:
+      gen_z: 0.85   # TODO(source): IMDA infocomm survey
+      millennial: 0.92
+      gen_x: 0.94
+      boomer: 0.88
+    pdpa_sensitivity: high
+    cac_range_sgd: null  # TODO(source) — depends on funnel
+    suitable_for_kyte: true
+
+  - id: Telegram
+    family: messaging
+    paid_or_organic: organic
+    notes: |
+      Heavy SG penetration for interest-group communities, deal channels,
+      and supergroup broadcasts. Popular among millennials and Gen Z for
+      Singapore-specific group economies (e.g. SG deals channels, pet-owner
+      groups, BTO chats). Public groups easier to monitor; private requires
+      invite. Bot ecosystem mature.
+    trust_prior: 0.55
+    reach_by_age:
+      gen_z: 0.70
+      millennial: 0.65
+      gen_x: 0.30
+      boomer: 0.10
+    pdpa_sensitivity: medium  # public group content typically considered public
+    cac_range_sgd: null
+    suitable_for_kyte: true
+
+  # ===== SHORT-VIDEO / SOCIAL =====
+  - id: TikTok_SG
+    family: short_video
+    paid_or_organic: organic_or_paid
+    notes: |
+      Dominant short-video discovery channel for Gen Z and younger millennials
+      in SG. Pet content vertical is large; SG-specific creator economy
+      includes vet-clinic operators doing educational content. TikTok Shop SG
+      launched but consumer adoption mixed vs Shopee.
+    trust_prior: 0.40
+    reach_by_age:
+      gen_z: 0.78
+      millennial: 0.55
+      gen_x: 0.25
+      boomer: 0.08
+    pdpa_sensitivity: low  # public content
+    cac_range_sgd: null
+    suitable_for_kyte: true
+
+  - id: TikTok_paid
+    family: paid_social
+    paid_or_organic: paid
+    notes: |
+      TikTok Ads Manager SG. Strong for awareness and consideration; weaker
+      direct conversion than Meta in SG pet category, anecdotally. Spark Ads
+      from organic creators perform well.
+    trust_prior: 0.35
+    reach_by_age:
+      gen_z: 0.70
+      millennial: 0.45
+      gen_x: 0.18
+      boomer: 0.05
+    cac_range_sgd: null  # TODO(source)
+    suitable_for_kyte: true
+
+  - id: Instagram_SG
+    family: photo_video_social
+    paid_or_organic: organic_or_paid
+    notes: |
+      Established channel for pet lifestyle content. SG pet-influencer
+      ecosystem on IG larger and more mature than TikTok historically;
+      Reels closing the gap.
+    trust_prior: 0.42
+    reach_by_age:
+      gen_z: 0.75
+      millennial: 0.72
+      gen_x: 0.40
+      boomer: 0.12
+    pdpa_sensitivity: low
+    cac_range_sgd: null
+    suitable_for_kyte: true
+
+  - id: Xiaohongshu_SG
+    family: lifestyle_social
+    paid_or_organic: organic_or_paid
+    notes: |
+      Strong with SG Chinese-language millennial and Gen Z users; growing
+      pet-care vertical. KOL recommendations carry weight for premium
+      categories. Official ad placements require xhs SG business account.
+    trust_prior: 0.50
+    reach_by_age:
+      gen_z: 0.45
+      millennial: 0.35
+      gen_x: 0.10
+      boomer: 0.03
+    pdpa_sensitivity: low
+    cac_range_sgd: null
+    suitable_for_kyte: true
+
+  - id: Lemon8_SG
+    family: lifestyle_social
+    paid_or_organic: organic_or_paid
+    notes: |
+      ByteDance lifestyle platform. SG community focused on wellness, beauty,
+      pet care. Smaller reach than TikTok but higher dwell time on long-form
+      captions and how-tos.
+    trust_prior: 0.42
+    reach_by_age:
+      gen_z: 0.30
+      millennial: 0.18
+      gen_x: 0.05
+      boomer: 0.01
+    pdpa_sensitivity: low
+    cac_range_sgd: null
+    suitable_for_kyte: true
+
+  - id: Facebook_SG
+    family: social
+    paid_or_organic: organic_or_paid
+    notes: |
+      Generational skew toward Gen X and boomers. SG community groups
+      (estate, condo, pet-owner) remain active. Facebook Marketplace
+      relevant for second-hand pet supplies but not food.
+    trust_prior: 0.40
+    reach_by_age:
+      gen_z: 0.30
+      millennial: 0.60
+      gen_x: 0.78
+      boomer: 0.65
+    pdpa_sensitivity: medium
+    cac_range_sgd: null
+    suitable_for_kyte: true
+
+  - id: Meta_paid
+    family: paid_social
+    paid_or_organic: paid
+    notes: |
+      Meta Ads (Facebook + Instagram + Messenger + WhatsApp via
+      Click-to-WhatsApp). Workhorse channel in SG D2C; ctwa_clid
+      attribution wires conversations into WhatsApp Business API.
+    trust_prior: 0.35
+    reach_by_age:
+      gen_z: 0.60
+      millennial: 0.75
+      gen_x: 0.68
+      boomer: 0.40
+    cac_range_sgd: null  # TODO(source)
+    suitable_for_kyte: true
+
+  - id: Google_paid
+    family: paid_search_display
+    paid_or_organic: paid
+    notes: |
+      Search ads for high-intent pet-food queries (brand + category).
+      Performance Max and Demand Gen relevant for visual category.
+    trust_prior: 0.38
+    reach_by_age:
+      gen_z: 0.55
+      millennial: 0.72
+      gen_x: 0.70
+      boomer: 0.50
+    cac_range_sgd: null
+    suitable_for_kyte: true
+
+  # ===== FORUMS / COMMUNITIES =====
+  - id: Reddit_SG
+    family: forum
+    paid_or_organic: organic
+    notes: |
+      r/singapore and r/askSingapore are general; r/SingaporePets and
+      r/CatsSG specifically pet. Reddit SG community skews English-speaking
+      millennial/Gen Z; product mentions are heavily scrutinised for
+      authenticity (downvotes for promo). Use for sentiment listening,
+      not for direct promotion.
+    trust_prior: 0.55  # peer-trust is high among engaged users
+    reach_by_age:
+      gen_z: 0.30
+      millennial: 0.32
+      gen_x: 0.12
+      boomer: 0.02
+    pdpa_sensitivity: low
+    cac_range_sgd: null
+    suitable_for_kyte: signal_only  # listening only; not direct promo
+
+  - id: HardwareZone_EDMW
+    family: forum
+    paid_or_organic: organic
+    notes: |
+      Long-standing SG forum (EDMW = Eat-Drink-Man-Woman). Heavy male
+      Gen-X/millennial skew. Pet category light but estate / lifestyle
+      threads useful for sentiment listening.
+    trust_prior: 0.38
+    reach_by_age:
+      gen_z: 0.10
+      millennial: 0.20
+      gen_x: 0.30
+      boomer: 0.10
+    pdpa_sensitivity: low
+    cac_range_sgd: null
+    suitable_for_kyte: signal_only
+
+  # ===== MARKETPLACES =====
+  - id: Shopee_SG
+    family: marketplace
+    paid_or_organic: paid
+    notes: |
+      Dominant SG e-commerce platform. Pet-food category sees heavy
+      bulk-pack demand around 9.9 / 10.10 / 11.11 / 12.12. ShopeePay /
+      SPayLater present but PayNow direct often preferred outside
+      campaigns.
+    trust_prior: 0.50
+    reach_by_age:
+      gen_z: 0.75
+      millennial: 0.82
+      gen_x: 0.55
+      boomer: 0.22
+    cac_range_sgd: null
+    suitable_for_kyte: true
+
+  - id: Lazada_SG
+    family: marketplace
+    paid_or_organic: paid
+    notes: |
+      Alibaba-owned marketplace. Pet category active; LazMall premium
+      placement relevant for Grain Zero. Subscribe-and-Save adoption
+      moderate.
+    trust_prior: 0.50
+    reach_by_age:
+      gen_z: 0.55
+      millennial: 0.70
+      gen_x: 0.55
+      boomer: 0.25
+    cac_range_sgd: null
+    suitable_for_kyte: true
+
+  - id: Carousell_SG
+    family: marketplace
+    paid_or_organic: organic
+    notes: |
+      Peer-to-peer marketplace. Pet supplies common; pet food less so
+      (regulatory grey area). Useful for sentiment listening (price
+      anchors, second-hand category demand).
+    trust_prior: 0.48
+    reach_by_age:
+      gen_z: 0.60
+      millennial: 0.55
+      gen_x: 0.30
+      boomer: 0.10
+    cac_range_sgd: null
+    suitable_for_kyte: signal_only
+
+  # ===== DTC PET RETAIL =====
+  - id: Pawjourr_DTC
+    family: dtc_pet
+    paid_or_organic: paid
+    notes: |
+      SG-based pet-content + DTC commerce platform. Subscription pet food
+      relevant for Grain Zero. KOL network strong.
+    trust_prior: 0.55
+    reach_by_age:
+      gen_z: 0.18
+      millennial: 0.30
+      gen_x: 0.15
+      boomer: 0.04
+    cac_range_sgd: null
+    suitable_for_kyte: true
+
+  - id: Perromart_DTC
+    family: dtc_pet
+    paid_or_organic: paid
+    notes: |
+      Regional DTC pet retailer with SG presence. Subscription model;
+      premium brand portfolio.
+    trust_prior: 0.55
+    reach_by_age:
+      gen_z: 0.12
+      millennial: 0.25
+      gen_x: 0.15
+      boomer: 0.04
+    cac_range_sgd: null
+    suitable_for_kyte: true
+
+  - id: WhiskersNPaws_DTC
+    family: dtc_pet
+    paid_or_organic: organic
+    notes: |
+      SG pet retailer; raw/premium-skewed assortment. Relevant for
+      Grain Zero positioning, less so Drools.
+    trust_prior: 0.55
+    reach_by_age:
+      gen_z: 0.08
+      millennial: 0.18
+      gen_x: 0.10
+      boomer: 0.02
+    cac_range_sgd: null
+    suitable_for_kyte: true
+
+  # ===== OFFLINE GROCERY / PET RETAIL =====
+  - id: FairPrice_aisle
+    family: offline_grocery
+    paid_or_organic: paid  # slotting fees / weekly catalogue
+    notes: |
+      NTUC FairPrice (incl. FairPrice Finest, FairPrice Xtra, Cheers,
+      Unity). Largest grocery network in SG. Pet-food aisle highly
+      contested by Hill's, Royal Canin, Pedigree, Whiskas. Weekly
+      catalogue feature is a major demand-shaping lever.
+    trust_prior: 0.65  # NTUC brand carries high govt-adjacent trust
+    reach_by_age:
+      gen_z: 0.55
+      millennial: 0.78
+      gen_x: 0.88
+      boomer: 0.92
+    pdpa_sensitivity: medium  # Linkpoints loyalty data
+    cac_range_sgd: null  # TODO(source) — slotting fees + catalogue costs
+    suitable_for_kyte: true
+
+  - id: ShengSiong_aisle
+    family: offline_grocery
+    paid_or_organic: paid
+    notes: |
+      Sheng Siong. HDB-heartland skew, value-focused shoppers. Pet-food
+      assortment narrower than FairPrice; mass-tier brands win shelf.
+    trust_prior: 0.55
+    reach_by_age:
+      gen_z: 0.35
+      millennial: 0.55
+      gen_x: 0.65
+      boomer: 0.70
+    cac_range_sgd: null
+    suitable_for_kyte: true  # primarily Drools
+
+  - id: ColdStorage_aisle
+    family: offline_grocery
+    paid_or_organic: paid
+    notes: |
+      DFI-owned (Cold Storage, Giant). Premium-skewed in Cold Storage;
+      value-skewed in Giant. Relevant for Grain Zero (Cold Storage)
+      and Drools (Giant).
+    trust_prior: 0.55
+    reach_by_age:
+      gen_z: 0.30
+      millennial: 0.50
+      gen_x: 0.55
+      boomer: 0.45
+    cac_range_sgd: null
+    suitable_for_kyte: true
+
+  - id: PetLoversCentre_aisle
+    family: offline_pet_retail
+    paid_or_organic: paid
+    notes: |
+      Pet Lovers Centre (PLC). Largest specialty pet-retail chain in SG.
+      Slotting fees and listing economics dominant for new SKU entry;
+      brand portfolio gatekeeps category space. PLC private label
+      competes directly at value tier.
+    trust_prior: 0.60
+    reach_by_age:
+      gen_z: 0.30
+      millennial: 0.50
+      gen_x: 0.45
+      boomer: 0.30
+    cac_range_sgd: null  # TODO(source) — slotting and merchandising fees
+    suitable_for_kyte: true
+
+  - id: independent_pet_shop
+    family: offline_pet_retail
+    paid_or_organic: paid
+    notes: |
+      Independent pet shops scattered across HDB heartlands and condo
+      pockets. Higher margin retention; word-of-mouth driven. Useful
+      sampling channel.
+    trust_prior: 0.55
+    reach_by_age:
+      gen_z: 0.20
+      millennial: 0.30
+      gen_x: 0.30
+      boomer: 0.25
+    cac_range_sgd: null
+    suitable_for_kyte: true
+
+  - id: Vet_clinic
+    family: offline_pet_retail
+    paid_or_organic: paid
+    notes: |
+      Vet clinics including Mount Pleasant, The Animal Doctors, James
+      Tan Vet, Companion Animal Surgery, NSAS, Animal Recovery Centre,
+      and many independents. Vet recommendation is the highest-trust
+      purchase trigger for premium pet food in SG. Detailing economics
+      mirror pharma rep model. Distinct opportunity for Grain Zero.
+    trust_prior: 0.82  # highest trust in pet-food category, peer with brand for premium
+    reach_by_age:
+      gen_z: 0.30
+      millennial: 0.55
+      gen_x: 0.55
+      boomer: 0.45
+    cac_range_sgd: null  # TODO(source) — depends on detailing-rep cost + sample volume
+    suitable_for_kyte: true  # critical for Grain Zero
+
+  # ===== OOH / OFFLINE COMMUNITY =====
+  - id: OOH_MRT
+    family: ooh
+    paid_or_organic: paid
+    notes: |
+      MRT station, train interior, bus-shelter, taxi-top placements.
+      SBS Transit / SMRT Media inventory. Strong reach to commuter
+      cohorts; weak for premium niche. Useful for Drools mass-awareness
+      bursts (e.g. CNY).
+    trust_prior: 0.35
+    reach_by_age:
+      gen_z: 0.65
+      millennial: 0.75
+      gen_x: 0.70
+      boomer: 0.55
+    cac_range_sgd: null
+    suitable_for_kyte: true
+
+  - id: voiddeck_noticeboard
+    family: ooh
+    paid_or_organic: paid
+    notes: |
+      HDB void-deck and lift-lobby notice boards. Negotiated with
+      Residents' Committees or via authorised distributors. Low-cost
+      reach into HDB micro-catchments; relevant for boomer cohorts
+      and grassroots events.
+    trust_prior: 0.50
+    reach_by_age:
+      gen_z: 0.15
+      millennial: 0.30
+      gen_x: 0.55
+      boomer: 0.70
+    cac_range_sgd: null
+    suitable_for_kyte: true  # primarily Drools awareness in HDB heartlands
+
+  - id: estate_chat_word_of_mouth
+    family: peer_word_of_mouth
+    paid_or_organic: organic
+    notes: |
+      Estate-chat / condo MCST / school-parent-chat amplification of
+      product recommendations. Single most trusted channel in SG;
+      cannot be bought directly but can be seeded (e.g. via boomer
+      RC volunteer engagements). PDPA: no third-party marketing into
+      private chats without consent.
+    trust_prior: 0.82
+    reach_by_age:
+      gen_z: 0.40
+      millennial: 0.75
+      gen_x: 0.85
+      boomer: 0.88
+    pdpa_sensitivity: high
+    cac_range_sgd: null
+    suitable_for_kyte: true

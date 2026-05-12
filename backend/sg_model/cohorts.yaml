@@ -1,0 +1,536 @@
+# Singapore consumer cohort definitions for OASIS agent generation.
+#
+# Each cohort is a behavioural archetype: a combination of geography, housing,
+# ethnicity, age band, residency, and language register. Cohorts are sampled
+# from in ``sampler.py`` to produce a population of agents with realistic
+# joint distributions.
+#
+# CALIBRATION STATUS:
+#   - Marginal references (CMIO ethnicity, HDB resident share, citizen/PR/EP
+#     mix) come from cited sources.
+#   - Joint weights below are an INDEPENDENCE APPROXIMATION across marginals
+#     with hand adjustments for known correlations (e.g. higher-income deciles
+#     skew condo/landed). They are NOT measured joint distributions. IPF
+#     reconciliation to known cross-tabs is scheduled for a later deliverable.
+#   - kiasu_index, trust_priors values, channel_weights, price_elasticity,
+#     and adoption_archetype are MODEL PARAMETERS (TODO(calibrate)), not
+#     lookups. They start at plausible mid-range values and are intended to
+#     be tuned by the continuous-loop deliverable against observed outcomes.
+#
+# MARGINAL SOURCES (cite when editing weights):
+#   - Ethnicity CMIO shares (Chinese ~74.2%, Malay ~13.6%, Indian ~8.9%,
+#     Others ~3.3% of resident population): SingStat, "Population in Brief
+#     2024", https://www.population.gov.sg/our-population/population-in-brief/
+#     Accessed: 2026-05-12.
+#   - HDB share of resident population (~77-78%): HDB Annual Report;
+#     https://www.hdb.gov.sg/about-us/news-and-publications/annual-reports
+#     Accessed: 2026-05-12.
+#   - Median monthly household income from work and household-income deciles:
+#     SingStat "Key Household Income Trends",
+#     https://www.singstat.gov.sg/find-data/search-by-theme/households/household-income/latest-data
+#     Accessed: 2026-05-12.
+#   - Non-resident composition (EP/SP/WP/students): MOM Foreign Workforce
+#     Numbers, https://www.mom.gov.sg/documents-and-publications/foreign-workforce-numbers
+#     Accessed: 2026-05-12.
+#
+# Cohort id schema:
+#   <housing>_<region>_<ethnicity>_<age>_<residency>
+# e.g. hdb_east_chinese_millennial_citizen
+
+# Common channel mixes referenced by id below (see channels.yaml for the full
+# channel taxonomy). Keep cohort blocks compact by referencing these archetypes.
+channel_mix_archetypes:
+  gen_z_mobile_native:
+    # TODO(calibrate): IMDA Annual Survey on Infocomm Usage 2024 indicates
+    # >95% smartphone adoption ages 15-29; channel split below is a planning
+    # heuristic, not a measured value.
+    # https://www.imda.gov.sg/about-imda/research-and-statistics/sgdigital
+    TikTok_SG: 0.22
+    Xiaohongshu_SG: 0.14
+    Instagram_SG: 0.18
+    Telegram: 0.16
+    WhatsApp: 0.10
+    Lemon8_SG: 0.05
+    Reddit_SG: 0.06
+    Meta_paid: 0.04
+    Google_paid: 0.03
+    OOH_MRT: 0.02
+
+  millennial_telegram_whatsapp:
+    # TODO(calibrate)
+    WhatsApp: 0.28
+    Telegram: 0.20
+    Instagram_SG: 0.14
+    TikTok_SG: 0.10
+    Xiaohongshu_SG: 0.08
+    Reddit_SG: 0.05
+    Lemon8_SG: 0.03
+    Meta_paid: 0.05
+    Google_paid: 0.04
+    HardwareZone_EDMW: 0.03
+
+  gen_x_whatsapp_facebook:
+    # TODO(calibrate)
+    WhatsApp: 0.36
+    Facebook_SG: 0.20
+    Instagram_SG: 0.08
+    Telegram: 0.10
+    TikTok_SG: 0.04
+    Meta_paid: 0.06
+    Google_paid: 0.05
+    OOH_MRT: 0.04
+    HardwareZone_EDMW: 0.04
+    FairPrice_aisle: 0.03
+
+  boomer_whatsapp_word_of_mouth:
+    # TODO(calibrate)
+    WhatsApp: 0.42
+    Facebook_SG: 0.16
+    voiddeck_noticeboard: 0.08
+    FairPrice_aisle: 0.10
+    PetLoversCentre_aisle: 0.04
+    Vet_clinic: 0.06
+    OOH_MRT: 0.04
+    estate_chat_word_of_mouth: 0.10
+
+  premium_condo_vet_kol:
+    # TODO(calibrate): used for affluent pet-owner cohorts who rely on vet
+    # recommendation and KOL endorsement as the primary trust gateway.
+    Vet_clinic: 0.20
+    Xiaohongshu_SG: 0.16
+    Instagram_SG: 0.16
+    Telegram: 0.10
+    WhatsApp: 0.10
+    Lemon8_SG: 0.04
+    TikTok_SG: 0.06
+    Pawjourr_DTC: 0.06
+    Perromart_DTC: 0.04
+    Meta_paid: 0.04
+    Google_paid: 0.04
+
+# Common trust-prior templates. Values are TODO(calibrate) parameters.
+trust_prior_templates:
+  high_govt_high_brand:
+    govt: 0.80
+    established_brand: 0.70
+    vet_clinic: 0.75
+    KOL: 0.45
+    peer_estate_chat: 0.65
+    unbranded_seller: 0.18
+    platform_holding_money: 0.20  # SG aversion to platforms holding funds; PayNow-direct preference
+  high_govt_mid_brand_high_peer:
+    govt: 0.78
+    established_brand: 0.55
+    vet_clinic: 0.62
+    KOL: 0.50
+    peer_estate_chat: 0.78
+    unbranded_seller: 0.25
+    platform_holding_money: 0.22
+  skeptical_brand_high_peer:
+    govt: 0.65
+    established_brand: 0.40
+    vet_clinic: 0.55
+    KOL: 0.58
+    peer_estate_chat: 0.80
+    unbranded_seller: 0.35
+    platform_holding_money: 0.18
+
+# ============================================================================
+# COHORTS
+# ============================================================================
+# weight: approximate share of total resident+non-resident pop. Independence
+# approximation across marginals. Sum across all cohorts intended to be 1.0
+# within rounding; loader normalises if not.
+# pet_ownership probabilities are TODO(source) — Singapore pet ownership rates
+# are reported by AVS / Rakuten Insight surveys but the latest figures are not
+# yet wired in. Treat values below as model knobs, not measurements.
+
+cohorts:
+  # ----- HDB CHINESE -----
+  - id: hdb_east_chinese_millennial_citizen
+    weight: 0.038
+    region: east
+    planning_area_hint: Tampines
+    housing_type: HDB_4R_5R
+    ethnicity: Chinese
+    age_band: millennial  # 27-42
+    residency: Citizen
+    languages: [English, Mandarin, Singlish]
+    income_decile_range: [5, 7]
+    cpf_tier: standard
+    religion_distribution:
+      Buddhist: 0.35
+      Christian: 0.20
+      Taoist: 0.12
+      None: 0.30
+      Other: 0.03
+    channel_weights_ref: millennial_telegram_whatsapp
+    trust_priors_ref: high_govt_high_brand
+    kiasu_index: 0.62  # TODO(calibrate)
+    price_elasticity: -1.4  # TODO(calibrate); negative = demand falls as price rises
+    network_degree: 12  # avg WhatsApp groups joined; TODO(calibrate)
+    adoption_archetype: Majority
+    pet_ownership:
+      dog_prob: 0.16  # TODO(source): AVS pet ownership survey SG
+      cat_prob: 0.14  # TODO(source); HDB cat-keeping framework operative Sep 2024 expands HDB cat ownership pool
+      multi_pet_prob: 0.06
+
+  - id: hdb_north_east_chinese_gen_z_citizen
+    weight: 0.022
+    region: north_east
+    planning_area_hint: Sengkang
+    housing_type: HDB_4R_5R
+    ethnicity: Chinese
+    age_band: gen_z  # 18-26
+    residency: Citizen
+    languages: [English, Mandarin, Singlish]
+    income_decile_range: [3, 6]
+    cpf_tier: standard
+    religion_distribution:
+      Buddhist: 0.28
+      Christian: 0.22
+      Taoist: 0.08
+      None: 0.40
+      Other: 0.02
+    channel_weights_ref: gen_z_mobile_native
+    trust_priors_ref: skeptical_brand_high_peer
+    kiasu_index: 0.55
+    price_elasticity: -1.7
+    network_degree: 9
+    adoption_archetype: Early
+    pet_ownership:
+      dog_prob: 0.10
+      cat_prob: 0.16
+      multi_pet_prob: 0.04
+
+  - id: hdb_west_chinese_gen_x_citizen
+    weight: 0.041
+    region: west
+    planning_area_hint: Jurong West
+    housing_type: HDB_4R_5R
+    ethnicity: Chinese
+    age_band: gen_x  # 43-58
+    residency: Citizen
+    languages: [English, Mandarin, Singlish]
+    income_decile_range: [4, 7]
+    cpf_tier: standard
+    religion_distribution:
+      Buddhist: 0.42
+      Christian: 0.18
+      Taoist: 0.18
+      None: 0.20
+      Other: 0.02
+    channel_weights_ref: gen_x_whatsapp_facebook
+    trust_priors_ref: high_govt_high_brand
+    kiasu_index: 0.70
+    price_elasticity: -1.5
+    network_degree: 14
+    adoption_archetype: Majority
+    pet_ownership:
+      dog_prob: 0.14
+      cat_prob: 0.10
+      multi_pet_prob: 0.05
+
+  - id: hdb_north_chinese_boomer_citizen
+    weight: 0.034
+    region: north
+    planning_area_hint: Yishun
+    housing_type: HDB_3R_4R
+    ethnicity: Chinese
+    age_band: boomer  # 59+
+    residency: Citizen
+    languages: [Mandarin, Singlish, English]
+    income_decile_range: [2, 5]
+    cpf_tier: cpf_life_recipient  # likely drawing CPF LIFE; TODO(source) CPF Board demographics
+    religion_distribution:
+      Buddhist: 0.50
+      Taoist: 0.22
+      Christian: 0.14
+      None: 0.12
+      Other: 0.02
+    channel_weights_ref: boomer_whatsapp_word_of_mouth
+    trust_priors_ref: high_govt_high_brand
+    kiasu_index: 0.78  # heavier deal-seeking, NTUC FairPrice catalogue habit
+    price_elasticity: -1.9
+    network_degree: 18  # heavy WhatsApp group participation
+    adoption_archetype: Late
+    pet_ownership:
+      dog_prob: 0.12
+      cat_prob: 0.08
+      multi_pet_prob: 0.03
+
+  # ----- HDB MALAY -----
+  - id: hdb_east_malay_millennial_citizen
+    weight: 0.018
+    region: east
+    planning_area_hint: Bedok
+    housing_type: HDB_4R_5R
+    ethnicity: Malay
+    age_band: millennial
+    residency: Citizen
+    languages: [English, Malay, Singlish]
+    income_decile_range: [3, 6]
+    cpf_tier: standard
+    religion_distribution:
+      Muslim: 0.99
+      Other: 0.01
+    channel_weights_ref: millennial_telegram_whatsapp
+    trust_priors_ref: high_govt_mid_brand_high_peer
+    kiasu_index: 0.58
+    price_elasticity: -1.6
+    network_degree: 15
+    adoption_archetype: Majority
+    pet_ownership:
+      dog_prob: 0.02  # culturally low among Malay/Muslim households for dogs
+      cat_prob: 0.28  # culturally favoured; HDB cat framework Sep 2024 directly relevant
+      multi_pet_prob: 0.08
+
+  - id: hdb_north_malay_gen_x_citizen
+    weight: 0.022
+    region: north
+    planning_area_hint: Woodlands
+    housing_type: HDB_4R_5R
+    ethnicity: Malay
+    age_band: gen_x
+    residency: Citizen
+    languages: [Malay, English, Singlish]
+    income_decile_range: [3, 5]
+    cpf_tier: standard
+    religion_distribution:
+      Muslim: 0.99
+      Other: 0.01
+    channel_weights_ref: gen_x_whatsapp_facebook
+    trust_priors_ref: high_govt_mid_brand_high_peer
+    kiasu_index: 0.66
+    price_elasticity: -1.8
+    network_degree: 17
+    adoption_archetype: Majority
+    pet_ownership:
+      dog_prob: 0.02
+      cat_prob: 0.24
+      multi_pet_prob: 0.07
+
+  # ----- HDB INDIAN -----
+  - id: hdb_central_indian_millennial_citizen
+    weight: 0.014
+    region: central
+    planning_area_hint: Kallang
+    housing_type: HDB_4R_5R
+    ethnicity: Indian
+    age_band: millennial
+    residency: Citizen
+    languages: [English, Tamil, Singlish]
+    income_decile_range: [4, 7]
+    cpf_tier: standard
+    religion_distribution:
+      Hindu: 0.58
+      Muslim: 0.20
+      Christian: 0.15
+      None: 0.05
+      Other: 0.02
+    channel_weights_ref: millennial_telegram_whatsapp
+    trust_priors_ref: high_govt_high_brand
+    kiasu_index: 0.60
+    price_elasticity: -1.5
+    network_degree: 13
+    adoption_archetype: Early
+    pet_ownership:
+      dog_prob: 0.12
+      cat_prob: 0.08
+      multi_pet_prob: 0.04
+
+  # ----- CONDO CHINESE (affluent) -----
+  - id: condo_central_chinese_millennial_citizen
+    weight: 0.024
+    region: central
+    planning_area_hint: Novena
+    housing_type: Condo
+    ethnicity: Chinese
+    age_band: millennial
+    residency: Citizen
+    languages: [English, Mandarin]
+    income_decile_range: [8, 10]
+    cpf_tier: standard
+    religion_distribution:
+      Christian: 0.30
+      Buddhist: 0.22
+      None: 0.40
+      Other: 0.08
+    channel_weights_ref: premium_condo_vet_kol
+    trust_priors_ref: high_govt_high_brand
+    kiasu_index: 0.50
+    price_elasticity: -0.9  # premium-skewed, lower elasticity
+    network_degree: 10
+    adoption_archetype: Early
+    pet_ownership:
+      dog_prob: 0.28  # condo dog ownership higher; no HDB size cap
+      cat_prob: 0.18
+      multi_pet_prob: 0.10
+
+  - id: condo_east_chinese_gen_x_citizen
+    weight: 0.020
+    region: east
+    planning_area_hint: Marine Parade
+    housing_type: Condo
+    ethnicity: Chinese
+    age_band: gen_x
+    residency: Citizen
+    languages: [English, Mandarin]
+    income_decile_range: [7, 10]
+    cpf_tier: standard
+    religion_distribution:
+      Christian: 0.28
+      Buddhist: 0.30
+      None: 0.32
+      Other: 0.10
+    channel_weights_ref: premium_condo_vet_kol
+    trust_priors_ref: high_govt_high_brand
+    kiasu_index: 0.55
+    price_elasticity: -1.0
+    network_degree: 11
+    adoption_archetype: Early
+    pet_ownership:
+      dog_prob: 0.32
+      cat_prob: 0.16
+      multi_pet_prob: 0.12
+
+  # ----- CONDO MIXED-ETHNICITY YOUNG -----
+  - id: condo_north_east_chinese_gen_z_citizen
+    weight: 0.012
+    region: north_east
+    planning_area_hint: Punggol
+    housing_type: Condo
+    ethnicity: Chinese
+    age_band: gen_z
+    residency: Citizen
+    languages: [English, Mandarin, Singlish]
+    income_decile_range: [6, 9]
+    cpf_tier: standard
+    religion_distribution:
+      Christian: 0.32
+      Buddhist: 0.18
+      None: 0.45
+      Other: 0.05
+    channel_weights_ref: gen_z_mobile_native
+    trust_priors_ref: skeptical_brand_high_peer
+    kiasu_index: 0.48
+    price_elasticity: -1.2
+    network_degree: 11
+    adoption_archetype: Innovator
+    pet_ownership:
+      dog_prob: 0.22
+      cat_prob: 0.20
+      multi_pet_prob: 0.10
+
+  # ----- LANDED -----
+  - id: landed_central_chinese_gen_x_citizen
+    weight: 0.008
+    region: central
+    planning_area_hint: Bukit Timah
+    housing_type: Landed
+    ethnicity: Chinese
+    age_band: gen_x
+    residency: Citizen
+    languages: [English, Mandarin]
+    income_decile_range: [9, 10]
+    cpf_tier: standard
+    religion_distribution:
+      Christian: 0.40
+      Buddhist: 0.24
+      None: 0.30
+      Other: 0.06
+    channel_weights_ref: premium_condo_vet_kol
+    trust_priors_ref: high_govt_high_brand
+    kiasu_index: 0.46
+    price_elasticity: -0.7
+    network_degree: 9
+    adoption_archetype: Early
+    pet_ownership:
+      dog_prob: 0.46  # landed = highest dog-ownership rate
+      cat_prob: 0.18
+      multi_pet_prob: 0.20
+
+  # ----- FOREIGNER SEGMENTS -----
+  - id: condo_central_foreigner_ep_millennial
+    weight: 0.018
+    region: central
+    planning_area_hint: River Valley
+    housing_type: Condo
+    ethnicity: Others  # mixed nationalities encoded here
+    age_band: millennial
+    residency: EP
+    languages: [English]
+    income_decile_range: [8, 10]
+    cpf_tier: none  # EP holders generally exempt from CPF
+    religion_distribution:
+      None: 0.50
+      Christian: 0.25
+      Hindu: 0.10
+      Muslim: 0.08
+      Other: 0.07
+    channel_weights_ref: premium_condo_vet_kol
+    trust_priors_ref: high_govt_high_brand
+    kiasu_index: 0.30  # lower kiasu pull as cultural transplant
+    price_elasticity: -0.8
+    network_degree: 8
+    adoption_archetype: Early
+    pet_ownership:
+      dog_prob: 0.30
+      cat_prob: 0.22
+      multi_pet_prob: 0.12
+
+  - id: hdb_north_foreigner_wp_gen_x
+    weight: 0.015
+    region: north
+    planning_area_hint: Woodlands
+    housing_type: HDB_room_rental
+    ethnicity: Others
+    age_band: gen_x
+    residency: WP
+    languages: [English, Tamil, Bengali, Tagalog]  # representative foreign-worker languages
+    income_decile_range: [1, 3]
+    cpf_tier: none
+    religion_distribution:
+      Hindu: 0.35
+      Muslim: 0.30
+      Christian: 0.18
+      Buddhist: 0.10
+      Other: 0.07
+    channel_weights_ref: gen_x_whatsapp_facebook  # heavy WhatsApp; Facebook for hometown links
+    trust_priors_ref: skeptical_brand_high_peer
+    kiasu_index: 0.40
+    price_elasticity: -2.2  # highly price-sensitive
+    network_degree: 16
+    adoption_archetype: Late
+    pet_ownership:
+      dog_prob: 0.01
+      cat_prob: 0.03
+      multi_pet_prob: 0.005
+
+  - id: student_central_foreigner_gen_z
+    weight: 0.008
+    region: central
+    planning_area_hint: Queenstown
+    housing_type: Student_hostel_or_HDB_rental
+    ethnicity: Others
+    age_band: gen_z
+    residency: Student
+    languages: [English, Mandarin]
+    income_decile_range: [1, 3]
+    cpf_tier: none
+    religion_distribution:
+      None: 0.55
+      Buddhist: 0.15
+      Christian: 0.20
+      Hindu: 0.05
+      Other: 0.05
+    channel_weights_ref: gen_z_mobile_native
+    trust_priors_ref: skeptical_brand_high_peer
+    kiasu_index: 0.40
+    price_elasticity: -2.0
+    network_degree: 10
+    adoption_archetype: Innovator
+    pet_ownership:
+      dog_prob: 0.02
+      cat_prob: 0.06
+      multi_pet_prob: 0.005

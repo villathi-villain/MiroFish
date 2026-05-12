@@ -1,0 +1,194 @@
+# Singapore cultural / commercial / regulatory calendar relevant to
+# purchase-timing and channel salience.
+#
+# Dates marked "lunar", "islamic", or "hindu_lunisolar" follow non-Gregorian
+# calendars; the loader resolves them at runtime against an annual lookup.
+# Pet-food category is largely calendar-insensitive at the staple level but
+# is sensitive at the gifting tier and during promo windows.
+#
+# Source notes:
+#   - Public holidays in Singapore: Ministry of Manpower official list,
+#     https://www.mom.gov.sg/employment-practices/public-holidays
+#     Accessed: 2026-05-12.
+#   - E-commerce mega-sale dates (9.9, 10.10, 11.11, 12.12) are platform-
+#     defined by Shopee / Lazada / TikTok Shop; widely observed.
+#   - HDB cat-keeping framework operative date (Sep 2024): AVS / HDB joint
+#     announcement; documented at AVS Pet Ownership page,
+#     https://www.nparks.gov.sg/avs/pets
+#     Accessed: 2026-05-12.
+
+events:
+  # ===== MAJOR CULTURAL =====
+  - id: chinese_new_year
+    type: cultural
+    calendar: lunar
+    duration_days: 15  # from CNY day to Chap Goh Mei
+    purchase_window_offset_days: -28  # promo + stockup begins ~4 weeks prior
+    affected_cohorts: [chinese]
+    pet_category_relevance:
+      drools: medium  # bulk stockup before public-holiday closures
+      grain_zero: medium  # gifting-tier purchases for relatives' pets
+    notes: |
+      Closure of independent pet shops and some grocers for first 2 days.
+      Reunion-dinner gifting includes "for relative's pet" tier among
+      affluent millennials.
+
+  - id: hari_raya_puasa
+    type: cultural_religious
+    calendar: islamic
+    duration_days: 2
+    purchase_window_offset_days: -21
+    affected_cohorts: [malay]
+    pet_category_relevance:
+      drools: low
+      grain_zero: low
+    notes: |
+      Malay-Muslim households. Cat-care category sees mild lift among
+      cat-owning Malay cohorts. Ramadan (preceding month) reduces
+      daytime retail traffic.
+
+  - id: ramadan
+    type: cultural_religious
+    calendar: islamic
+    duration_days: 30
+    purchase_window_offset_days: 0
+    affected_cohorts: [malay]
+    pet_category_relevance:
+      drools: low
+      grain_zero: low
+    notes: |
+      Buka puasa bazaars at Geylang Serai, Tampines, Woodlands. Reduced
+      daytime grocery traffic; evening peaks shift.
+
+  - id: deepavali
+    type: cultural_religious
+    calendar: hindu_lunisolar
+    duration_days: 1
+    purchase_window_offset_days: -21
+    affected_cohorts: [indian]
+    pet_category_relevance:
+      drools: low
+      grain_zero: low
+    notes: Little India peak retail traffic.
+
+  - id: hungry_ghost
+    type: cultural_religious
+    calendar: lunar
+    duration_days: 30  # 7th lunar month
+    purchase_window_offset_days: 0
+    affected_cohorts: [chinese]
+    pet_category_relevance:
+      drools: neutral
+      grain_zero: low_negative  # large-ticket new-product purchases sometimes deferred
+    notes: |
+      Major-purchase deferral superstition among older Chinese cohorts;
+      affects premium SKU launches and high-AOV first-time conversions.
+
+  - id: christmas
+    type: cultural_commercial
+    calendar: gregorian
+    date: "12-25"
+    duration_days: 1
+    purchase_window_offset_days: -30
+    affected_cohorts: [chinese, indian, others]
+    pet_category_relevance:
+      drools: medium
+      grain_zero: high  # pet-gifting tier active
+    notes: Orchard Road retail peak; pet-gift packaging relevant.
+
+  # ===== E-COMMERCE MEGA SALES =====
+  - id: ecomm_9_9
+    type: commercial_platform
+    calendar: gregorian
+    date: "09-09"
+    purchase_window_offset_days: -14
+    affected_cohorts: all
+    pet_category_relevance:
+      drools: high
+      grain_zero: medium
+    notes: Shopee/Lazada/TikTok Shop SG; bulk-pack volume peak.
+
+  - id: ecomm_10_10
+    type: commercial_platform
+    calendar: gregorian
+    date: "10-10"
+    purchase_window_offset_days: -10
+    affected_cohorts: all
+    pet_category_relevance:
+      drools: high
+      grain_zero: medium
+    notes: Secondary mega-sale.
+
+  - id: ecomm_11_11
+    type: commercial_platform
+    calendar: gregorian
+    date: "11-11"
+    purchase_window_offset_days: -21
+    affected_cohorts: all
+    pet_category_relevance:
+      drools: very_high
+      grain_zero: high
+    notes: Largest e-comm event of the SG year.
+
+  - id: ecomm_12_12
+    type: commercial_platform
+    calendar: gregorian
+    date: "12-12"
+    purchase_window_offset_days: -14
+    affected_cohorts: all
+    pet_category_relevance:
+      drools: high
+      grain_zero: medium
+    notes: Year-end closure sale; bulk stockup before CNY.
+
+  # ===== REGULATORY / POLICY ANCHORS =====
+  - id: hdb_cat_framework_operative
+    type: regulatory_milestone
+    calendar: gregorian
+    date: "2024-09-01"  # operative-from milestone, not a recurring event
+    purchase_window_offset_days: 0
+    affected_cohorts: all
+    pet_category_relevance:
+      drools: high_uplift_tam   # cat-food TAM expansion in HDB
+      grain_zero: high_uplift_tam
+    notes: |
+      HDB Pet Ownership Framework legalised cat ownership in HDB flats
+      effective Sep 2024 (transition window for existing owners).
+      Source: AVS / HDB joint announcement; see sources.md.
+      Implication: first-time cat owners with low brand loyalty
+      enter market; both Drools cat SKUs and Grain Zero cat SKUs
+      compete on fresh ground.
+
+  - id: rts_link_opening_window
+    type: infra_milestone
+    calendar: gregorian
+    date_window: ["2026-12-01", "2027-12-31"]  # target operational; TODO(source) for latest LTA milestone
+    affected_cohorts: [hdb_north, hdb_west]
+    pet_category_relevance:
+      drools: high_negative   # JB cross-border bulk substitution intensifies
+      grain_zero: low_negative
+    notes: |
+      Johor Bahru–Singapore Rapid Transit System (RTS) Link planned
+      opening. Lowers crossing friction → intensifies JB bulk
+      pet-food substitution for price-sensitive HDB households,
+      particularly North and West regions adjacent to Woodlands /
+      Tuas. TODO(source): LTA latest milestone date for RTS commercial
+      service start.
+
+# Promo / activation windows useful for the simulator to schedule signals.
+promo_windows:
+  - id: cny_promo_window
+    anchor_event: chinese_new_year
+    start_offset_days: -42
+    end_offset_days: -3
+    promo_intensity: high
+  - id: hari_raya_promo_window
+    anchor_event: hari_raya_puasa
+    start_offset_days: -28
+    end_offset_days: -3
+    promo_intensity: medium
+  - id: ecomm_double_double_window
+    anchor_event: ecomm_11_11
+    start_offset_days: -10
+    end_offset_days: 1
+    promo_intensity: very_high
