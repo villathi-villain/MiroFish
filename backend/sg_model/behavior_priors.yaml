@@ -1,0 +1,185 @@
+# SG-specific behavioural priors layered onto cohort agents.
+#
+# These are PARAMETERS, not measurements. Each block carries an explanation
+# of what the parameter does, a mid-range default, and TODO(calibrate) where
+# real calibration must come from the continuous-loop deliverable's signal
+# feed against observed outcomes.
+#
+# Source notes (qualitative anchors only — do not interpret the numbers
+# below as drawn from these sources):
+#   - PDPA cooling-off / consent norms: PDPC, https://www.pdpc.gov.sg.
+#     Accessed: 2026-05-12.
+#   - PayNow / NETS / e-payment usage: MAS Annual Report and ABS,
+#     https://www.mas.gov.sg/news/annual-report. Accessed: 2026-05-12.
+#   - "Kiasu" / "kiasi" cultural framing is qualitative; we encode it as a
+#     numeric tendency toward (a) deal-seeking, (b) fear of stockouts,
+#     (c) bandwagon following. No single citable index exists.
+
+# ============================================================================
+# KIASU / KIASI BEHAVIOUR
+# ============================================================================
+kiasu_kiasi:
+  # Probability multiplier on click-through when copy contains:
+  #   - "limited time" / "last chance"
+  #   - "X people already bought" / "best-selling"
+  #   - "vet-recommended" / "endorsed by"
+  # Applied as: base_ctr * (1 + (kiasu_index - 0.5) * scarcity_multiplier_max)
+  scarcity_framing:
+    description: |
+      Lift on engagement when scarcity / countdown / bandwagon framing is
+      present. SG kiasu pull is strongest in HDB heartlands and among
+      boomer cohorts; weaker among condo/landed and EP holders.
+    multiplier_max: 0.85  # TODO(calibrate)
+    multiplier_min: -0.10  # negative = scarcity framing turns off premium buyers
+  bandwagon_threshold:
+    description: |
+      Number of peers in the agent's WhatsApp / Telegram groups who must
+      mention or purchase a product before the agent's adoption probability
+      crosses 50%.
+    median: 3  # TODO(calibrate)
+  fear_of_stockout:
+    description: |
+      Tendency to bulk-buy on perceived shortage. Drives 11.11 bulk-pack
+      lift; relevant to Drools dog/cat 10kg+ packs.
+    bulk_purchase_lift: 0.35  # TODO(calibrate)
+
+# ============================================================================
+# GOVERNMENT-TRUST GRADIENT
+# ============================================================================
+government_trust:
+  description: |
+    SG consumers carry a high trust prior toward government and
+    government-linked institutions (MAS, HDB, HPB, AVS, NEA), and a lower
+    trust prior toward unbranded or platform-held sellers. This shapes how
+    regulatory press releases and AVS / SFA pet-food advisories propagate.
+  high_trust_entities:
+    - MAS
+    - HDB
+    - HPB
+    - AVS
+    - SFA
+    - NEA
+    - PA
+    - SPF
+  mid_trust_entities:
+    - NTUC_FairPrice
+    - SingPost
+    - SingTel
+    - established_pet_food_brand
+  lower_trust_entities:
+    - unbranded_seller
+    - new_platform_holding_funds
+    - unknown_organizer
+  shock_decay_days:
+    description: |
+      After a high-trust-source announcement (e.g. AVS pet-food advisory),
+      attention and prior-update decays over this many days.
+    median: 14  # TODO(calibrate)
+
+# ============================================================================
+# PAYMENT PREFERENCES
+# ============================================================================
+payment_prefs:
+  paynow:
+    description: |
+      PayNow is the de-facto P2P / merchant settlement default in SG.
+      Aversion to platforms that hold money escrowed before merchant
+      payout is a recognised SG consumer pattern, especially among
+      Gen X and boomer cohorts.
+    default_share_by_age:
+      gen_z: 0.55
+      millennial: 0.70
+      gen_x: 0.78
+      boomer: 0.65
+    aversion_to_platform_holding_money: 0.45  # TODO(calibrate); fraction who refuse to pay platforms that escrow
+  credit_card:
+    default_share_by_age:
+      gen_z: 0.30
+      millennial: 0.60
+      gen_x: 0.70
+      boomer: 0.50
+
+# ============================================================================
+# WHATSAPP GROUP DYNAMICS
+# ============================================================================
+whatsapp_group_dynamics:
+  description: |
+    Estate chats, condo MCSTs, school-parent chats, hobby groups. Primary
+    viral channel in SG. PDPA constrains broadcast use.
+  avg_groups_joined_by_age:
+    gen_z: 9   # TODO(calibrate)
+    millennial: 14
+    gen_x: 17
+    boomer: 18
+  share_active_estate_chat_member_by_housing:
+    HDB_3R_4R: 0.62  # TODO(calibrate)
+    HDB_4R_5R: 0.55
+    Condo: 0.68  # MCST chats highly active
+    Landed: 0.30
+  cooling_off_response:
+    description: |
+      Fraction of recipients who actively mute / exit broadcast lists after
+      perceived spam. PDPC norms apply; brand reputational damage real.
+    fraction: 0.18  # TODO(calibrate)
+
+# ============================================================================
+# PRICE-COMPARISON REFLEX
+# ============================================================================
+price_comparison:
+  description: |
+    SG consumers heavily cross-shop Shopee / Lazada / Carousell / FairPrice
+    catalogue / brand DTC before purchase, especially for repeat-purchase
+    pet-food.
+  comparison_session_share_by_age:
+    gen_z: 0.72
+    millennial: 0.78
+    gen_x: 0.65
+    boomer: 0.30
+  comparison_session_count_median: 2.6  # TODO(calibrate)
+
+# ============================================================================
+# JB CROSS-BORDER SUBSTITUTION
+# ============================================================================
+jb_substitution:
+  description: |
+    Price-sensitive HDB households substitute JB-bought bulk pet food for
+    SG purchases when crossing friction is low. RTS Link operative date
+    expected 2026-2027 will lower crossing friction further. Effect is
+    asymmetric: dog dry-food in 10kg+ packs is the substitute; wet food
+    and premium SKUs largely unaffected.
+  affected_regions: [north, west]
+  affected_housing: [HDB_3R_4R, HDB_4R_5R]
+  base_substitution_elasticity: -0.55  # TODO(calibrate); price-cross-elasticity
+  rts_post_opening_elasticity: -0.95  # TODO(calibrate)
+  category_overrides:
+    drools_dog_dry_10kg: 1.4   # multiplier on base elasticity
+    drools_cat_dry_10kg: 1.0
+    grain_zero_any: 0.2        # premium less affected
+
+# ============================================================================
+# PDPA SENSITIVITY
+# ============================================================================
+pdpa:
+  description: |
+    PDPA shapes acceptable use of consumer data and outbound marketing.
+    Cooling-off applies to direct marketing; PDPC enforcement is active.
+  guardrails:
+    - "no PII from social sources beyond what is already public"
+    - "no joining to first-party customer data without explicit consent"
+    - "respect cooling-off requests within 30 days"
+    - "no third-party promotion into private WhatsApp / Telegram groups without group consent"
+  sensitivity_by_cohort_age:
+    gen_z: 0.55
+    millennial: 0.65
+    gen_x: 0.72
+    boomer: 0.60
+
+# ============================================================================
+# CHOPE / QUEUE CULTURE
+# ============================================================================
+chope_queue:
+  description: |
+    "Choping" tables with tissue packets; queueing for hyped brands. Pet
+    category occasionally sees pop-up / sampling queues at malls and
+    pet-event activations (e.g. Pet Expo at Singapore Expo / Suntec).
+  influence_on_event_uplift: 0.25  # TODO(calibrate)

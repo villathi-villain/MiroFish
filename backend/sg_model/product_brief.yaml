@@ -1,0 +1,350 @@
+# Kyte — Singapore Distribution Brief
+#
+# Kyte distributes two pet-food product lines in Singapore:
+#   - Drools     : mass-market, value tier (HDB-skewed buyers, grocery and
+#                  HDB-heartland pet shops; bulk-pack volume play).
+#   - Grain Zero : premium / affluent tier (condo and landed buyers; vet
+#                  recommendation and KOL endorsement are the trust gateway).
+#
+# Initial conditions:
+#   - "Zero State": no baked ground-truth on current doors stocked, vet
+#     clinics placed, online channel mix, or repeat rate. Simulation
+#     starts cold; owner supplies real telemetry in a later deliverable.
+#
+# All KPIs below are proposed for redline. Weights in the objective function
+# are model parameters (TODO(calibrate)), not measured.
+
+product:
+  brand: Kyte
+  category: pet_food_distribution
+  market: Singapore
+  lines:
+    - id: drools
+      name: Drools
+      tier: mass_market
+      species: [dog, cat]
+      typical_packs: [1kg, 3kg, 7kg, 10kg, 20kg]
+      primary_channels:
+        - FairPrice_aisle
+        - ShengSiong_aisle
+        - ColdStorage_aisle  # Giant
+        - PetLoversCentre_aisle
+        - independent_pet_shop
+        - Shopee_SG
+        - Lazada_SG
+      price_index_anchor: mass_market  # vs Pedigree / Whiskas private-label
+    - id: grain_zero
+      name: Grain Zero
+      tier: premium
+      species: [dog, cat]
+      typical_packs: [0.5kg, 1.5kg, 4kg, 8kg]
+      primary_channels:
+        - Vet_clinic
+        - PetLoversCentre_aisle
+        - WhiskersNPaws_DTC
+        - Pawjourr_DTC
+        - Perromart_DTC
+        - ColdStorage_aisle  # Cold Storage specifically
+        - Shopee_SG  # LazMall / Mall placement
+        - Lazada_SG
+      price_index_anchor: premium  # vs Hill's / Royal Canin / Stella & Chewy's / Ziwi Peak
+
+# ============================================================================
+# SINGAPORE-SPECIFIC FRICTIONS
+# Named, not generic. These are the barriers the simulator must reason about.
+# ============================================================================
+frictions:
+
+  drools:
+    - id: grocery_shelf_gatekeeping
+      barrier: |
+        FairPrice and DairyFarm (Cold Storage / Giant) shelf is highly
+        contested. Private-label SKUs (Pawfect at FairPrice, Cherie at
+        Sheng Siong) compete directly at the value tier with built-in
+        margin advantage and listing priority.
+      severity: high
+      affected_channels: [FairPrice_aisle, ColdStorage_aisle, ShengSiong_aisle]
+
+    - id: plc_slotting_economics
+      barrier: |
+        Pet Lovers Centre listing and slotting fees, plus PLC private
+        label competition, make door-by-door expansion capital-intensive.
+      severity: high
+      affected_channels: [PetLoversCentre_aisle]
+      cost_anchor_sgd: null  # TODO(source): slotting fee per SKU per door
+
+    - id: jb_bulk_substitution
+      barrier: |
+        Price-sensitive HDB households (especially North and West regions)
+        cross-buy 10kg+ dog dry food in Johor Bahru. RTS Link planned
+        2026–2027 opening intensifies this. Drools 10kg+ dog SKUs are
+        most exposed.
+      severity: medium  # rising to high post-RTS
+      affected_channels: [FairPrice_aisle, ShengSiong_aisle, ColdStorage_aisle]
+      tracked_event: rts_link_opening_window
+
+    - id: hdb_dog_size_constraint
+      barrier: |
+        HDB Approved Dog Breeds policy caps HDB dog size (with breed
+        restrictions). Skews HDB dog population toward small breeds
+        (<=10kg), shrinking realistic per-household consumption of
+        large-bag SKUs versus condo/landed.
+      severity: medium
+      affected_channels: [FairPrice_aisle, ShengSiong_aisle, ColdStorage_aisle, PetLoversCentre_aisle]
+
+    - id: estate_chat_value_brand_skepticism
+      barrier: |
+        Mass-tier brands without strong vet or peer endorsement face
+        skepticism in estate WhatsApp / Telegram chats. Trust gap with
+        established brands (Pedigree, Whiskas) is material at the
+        impulse-substitution moment.
+      severity: medium
+      affected_channels: [estate_chat_word_of_mouth, WhatsApp, Telegram]
+
+  grain_zero:
+    - id: vet_channel_incumbent_lockup
+      barrier: |
+        Hill's and Royal Canin are entrenched in SG vet clinics through
+        detailing relationships, training material support, and clinical
+        prescription-diet positioning. Vet recommendation is the highest-
+        trust premium-pet-food trigger in SG; breaking into the vet
+        channel requires field-rep capacity and clinical-claim substance.
+      severity: very_high
+      affected_channels: [Vet_clinic]
+
+    - id: premium_import_competition
+      barrier: |
+        Stella & Chewy's, Ziwi Peak, Open Farm, Acana / Orijen, Wellness
+        Core, and similar premium imports have established Singapore
+        distributor relationships, KOL endorsement, and DTC presence on
+        Pawjourr / Perromart / Whiskers'N'Paws.
+      severity: high
+      affected_channels:
+        [PetLoversCentre_aisle, Pawjourr_DTC, Perromart_DTC,
+         WhiskersNPaws_DTC, ColdStorage_aisle]
+
+    - id: kol_discount_margin_erosion
+      barrier: |
+        Xiaohongshu SG and Instagram SG pet-KOL programmes default to
+        discount-code mechanics. Repeated discounting trains buyer
+        expectation and erodes Grain Zero's premium price index.
+      severity: medium
+      affected_channels: [Xiaohongshu_SG, Instagram_SG, TikTok_SG]
+
+    - id: cat_framework_first_time_owner_no_loyalty
+      barrier: |
+        HDB cat-keeping framework (operative Sep 2024) opened a wave of
+        first-time HDB cat owners. They are an expansion opportunity for
+        Grain Zero cat SKUs but carry no incumbent brand loyalty — and
+        are highly price- and influencer-shaped during the first 90 days
+        of ownership.
+      severity: medium  # mixed risk/opportunity
+      affected_channels: [Vet_clinic, PetLoversCentre_aisle, Shopee_SG,
+                          Xiaohongshu_SG, Instagram_SG]
+      tracked_event: hdb_cat_framework_operative
+
+    - id: condo_landed_tam_narrowness
+      barrier: |
+        Premium buyers are heavily condo/landed-skewed. Geographic TAM
+        for Grain Zero is narrower than mass; growth requires either
+        (a) trade-up of affluent HDB cohorts, or (b) deeper share of
+        the existing premium TAM via vet and DTC.
+      severity: medium
+      affected_channels: [Vet_clinic, Pawjourr_DTC, Perromart_DTC,
+                          WhiskersNPaws_DTC]
+
+# ============================================================================
+# DISTRIBUTION KPIs — the simulation's optimisation targets.
+# Proposed for redline. Each KPI is paired with a measurement note explaining
+# how the simulator approximates it in the absence of live first-party data.
+# ============================================================================
+kpis:
+
+  drools:
+    - id: doors_stocked_count_by_chain_region
+      definition: |
+        Count of distinct retail doors carrying Drools, broken down by
+        chain (FairPrice / Sheng Siong / Cold Storage-Giant / PLC /
+        independent) and region (Central / East / North / NE / West).
+      measurement_note: |
+        Simulator tracks as integer-typed agent-aggregated state;
+        ground-truth ingestion in D3 once trade-data feed is wired.
+      direction: maximise
+
+    - id: units_per_store_per_week
+      definition: |
+        Sell-through velocity. Units per stocking door per week.
+      measurement_note: |
+        Approximated in simulation from cohort agent purchase events
+        attributed to grocery-aisle channel.
+      direction: maximise
+
+    - id: repeat_purchase_rate_by_region
+      definition: |
+        Fraction of first-time Drools buyers who purchase again within
+        60 days, by region.
+      measurement_note: |
+        Agent-level event log gives this directly inside the simulation;
+        in production this requires loyalty-program identity (Linkpoints,
+        DTC account) or pack-code redemption.
+      direction: maximise
+
+    - id: promo_lift_fairprice_catalogue
+      definition: |
+        Sell-through uplift during the week a Drools SKU is featured in
+        the FairPrice weekly catalogue vs trailing 4-week baseline.
+      measurement_note: |
+        Simulator overlays a per-cohort multiplier on FairPrice_aisle
+        channel weight during the promo window.
+      direction: maximise_efficiency  # lift per SGD of catalogue cost
+
+    - id: bulk_pack_conversion_rate
+      definition: |
+        Fraction of multi-pet HDB households purchasing 10kg+ Drools
+        dog or cat SKU at least once in the simulation horizon.
+      measurement_note: |
+        High signal for JB-substitution risk; trade-off lever for the
+        North and West regions.
+      direction: maximise
+
+  grain_zero:
+    - id: vet_clinic_placement_count
+      definition: |
+        Count of vet clinics (by chain and independent) stocking or
+        recommending Grain Zero SKUs. Specialty groups (Mount Pleasant,
+        The Animal Doctors, Companion Animal Surgery, Animal Recovery
+        Centre) tracked separately from independents.
+      measurement_note: |
+        Highest-leverage Grain Zero KPI; field-rep capacity is the
+        binding constraint.
+      direction: maximise
+
+    - id: vet_recommendation_share_of_mouth
+      definition: |
+        Share of vet-mention sentences in monitored SG pet-owner
+        discourse (Telegram public groups, Xiaohongshu SG, Reddit
+        r/SingaporePets / r/CatsSG, Instagram captions) that name
+        Grain Zero among recommended premium brands.
+      measurement_note: |
+        Qualitative signal mined by D3 ingestion. Until D3 lands,
+        simulator approximates from KOL channel weight × vet-clinic
+        placement count.
+      direction: maximise
+
+    - id: subscription_attach_rate
+      definition: |
+        Fraction of Grain Zero buyers on Pawjourr / Perromart / own
+        DTC who convert to subscription (recurring) within first 90
+        days. Subscription protects LTV from price-comparison reflex.
+      measurement_note: |
+        Agent purchase-event repetition with subscription flag.
+      direction: maximise
+
+    - id: cac_by_channel
+      definition: |
+        Cost per acquired Grain Zero customer, by channel: Xiaohongshu
+        KOL, Vet sampling, Meta CAPI, in-clinic event, and Pet Expo
+        activation.
+      measurement_note: |
+        Awaits CAC ingestion (D3 paid-media connectors). Until then
+        simulator uses TODO(source) placeholders in channels.yaml.
+      direction: minimise
+
+    - id: ninety_day_repeat_rate_premium
+      definition: |
+        Fraction of first-time Grain Zero buyers who repurchase within
+        90 days. LTV proxy.
+      measurement_note: |
+        Agent-level event log; cohort cuts by housing_type and region.
+      direction: maximise
+
+# ============================================================================
+# CONSTRAINTS — bound the strategy space.
+# ============================================================================
+constraints:
+  - id: pdpa_compliance
+    rule: |
+      No PII from social sources beyond what is already public. No
+      joining to first-party customer data without explicit consent.
+      No third-party promotion into private WhatsApp / Telegram groups
+      without group consent.
+    source: PDPC (https://www.pdpc.gov.sg), accessed 2026-05-12.
+
+  - id: hdb_pet_rules
+    rule: |
+      HDB Approved Dog Breeds policy: only listed breeds, size cap,
+      one dog per flat. HDB cat-keeping framework operative from
+      Sep 2024, with conditions (sterilisation, microchipping, cap
+      on number per flat — see AVS).
+    source: HDB Pet Ownership (https://www.hdb.gov.sg) and AVS
+      (https://www.nparks.gov.sg/avs/pets), accessed 2026-05-12.
+
+  - id: no_platform_held_funds
+    rule: |
+      No strategy that requires Kyte to hold buyer funds in escrow
+      beyond standard merchant settlement. PayNow-direct or established
+      acquirer flows only.
+
+  - id: single_distributor_ops_capacity
+    rule: |
+      Field-rep capacity for vet detailing and PLC merchandising is
+      finite. Strategies that exceed plausible single-distributor
+      headcount are infeasible.
+      TODO(owner): supply current headcount and capacity multiplier.
+
+  - id: sfa_pet_food_compliance
+    rule: |
+      Pet-food labelling and ingredient claims subject to SFA / AVS
+      oversight. Health and clinical claims for Grain Zero require
+      substantiation.
+    source: SFA (https://www.sfa.gov.sg) and AVS, accessed 2026-05-12.
+
+  - id: no_unsubstantiated_health_claims
+    rule: |
+      Advertising claims subject to CASE / Singapore Code of Advertising
+      Practice. "Vet-recommended" requires actual endorsement chain.
+
+# ============================================================================
+# OBJECTIVE FUNCTION — how ReportAgent ranks tactical recommendations.
+# Weights are TODO(calibrate). Defaults reflect a 60/40 revenue split
+# between Drools and Grain Zero per owner-supplied assumption.
+# ============================================================================
+objective_function:
+  weighting_basis: revenue_share_assumption
+  line_weights:
+    drools: 0.6      # TODO(redline): confirm with owner
+    grain_zero: 0.4  # TODO(redline)
+  kpi_weights:
+    drools:
+      doors_stocked_count_by_chain_region: 0.25
+      units_per_store_per_week: 0.20
+      repeat_purchase_rate_by_region: 0.20
+      promo_lift_fairprice_catalogue: 0.15
+      bulk_pack_conversion_rate: 0.20
+    grain_zero:
+      vet_clinic_placement_count: 0.30
+      vet_recommendation_share_of_mouth: 0.20
+      subscription_attach_rate: 0.15
+      cac_by_channel: 0.15
+      ninety_day_repeat_rate_premium: 0.20
+  horizon_weights:
+    weekly_brief: emphasise_repeat_and_promo_lift
+    monthly_brief: emphasise_doors_and_placement_and_repeat
+    quarterly_brief: emphasise_subscription_and_share_of_mouth
+
+# ============================================================================
+# INITIAL CONDITIONS — explicit zero state.
+# ============================================================================
+initial_conditions:
+  state: zero
+  doors_stocked: 0  # TODO(owner): supply real count when available
+  vet_clinics_placed: 0  # TODO(owner)
+  active_dtc_subscribers: 0  # TODO(owner)
+  baseline_units_per_store_per_week: null  # TODO(owner)
+  note: |
+    Simulation starts cold. Strategy briefs from this state will
+    emphasise market-entry sequencing (which chains and clinics to
+    open first, in which region order, with which Drools vs Grain
+    Zero focus). Replace once owner supplies live trade and DTC
+    telemetry — recommended ingestion path is D3 first-party
+    connectors.
